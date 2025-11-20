@@ -1,21 +1,21 @@
 services:
-  user-service_postgres:
+  event-service_postgres:
     image: postgres:15
-    container_name: user-service_postgres
+    container_name: event-service_postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
       POSTGRES_DB: postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
-      - user-service_postgres-data:/var/lib/postgresql/data
+      - event-service_postgres-data:/var/lib/postgresql/data
     networks:
-      - user-network
+      - event-network
 
 volumes:
-  user-service_postgres-data:
+  event-service_postgres-data:
 
 networks:
-  user-network:
+  event-network:
     driver: bridge

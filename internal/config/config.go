@@ -14,10 +14,11 @@ var (
 
 type (
 	Config struct {
-		GRPC GRPC `envPrefix:"GRPC_"`
-		Log  Log  `envPrefix:"LOG_"`
-		DB   DB   `envPrefix:"DB_"`
-		RPC  RPC  `envPrefix:"RPC_"`
+		GRPC  GRPC        `envPrefix:"GRPC_"`
+		Log   Log         `envPrefix:"LOG_"`
+		DB    DB          `envPrefix:"DB_"`
+		RPC   RPC         `envPrefix:"RPC_"`
+		Kafka KafkaConfig `envPrefix:"KAFKA_"`
 	}
 	GRPC struct {
 		Port string `env:"PORT" envDefault:":50051"`
@@ -29,7 +30,15 @@ type (
 		URL string `env:"URL,required"`
 	}
 	RPC struct {
-		NotificationServiceURL string `env:"NOTIFICATION_SERVICE_URL" envDefault:"localhost:8080"`
+		UserServiceURL         string `env:"USER_SERVICE_URL" envDefault:"localhost:50051"`
+		OrganizationServiceURL string `env:"ORGANIZATION_SERVICE_URL" envDefault:"localhost:50051"`
+	}
+	KafkaConfig struct {
+		ProducerBrokers []string `env:"PRODUCER_BROKERS" envSeparator:","`
+		ProducerTopic   string   `env:"PRODUCER_TOPIC" envDefault:"event-events"`
+		ConsumerBrokers []string `env:"CONSUMER_BROKERS" envSeparator:","`
+		ConsumerTopic   string   `env:"CONSUMER_TOPIC" envDefault:"event-events"`
+		ConsumerGroup   string   `env:"CONSUMER_GROUP" envDefault:"booking-service-group"`
 	}
 )
 
