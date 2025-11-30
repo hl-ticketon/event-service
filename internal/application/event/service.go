@@ -45,11 +45,9 @@ type CreateEventReq struct {
 }
 
 type CreateEventSessionReq struct {
-	StartTime        *time.Time
-	EndTime          *time.Time
-	StartSellingTime *time.Time
-	EndSellingTime   *time.Time
-	SeatGroups       []CreateSeatGroupReq
+	StartTime  *time.Time
+	EndTime    *time.Time
+	SeatGroups []CreateSeatGroupReq
 }
 
 type CreateSeatGroupReq struct {

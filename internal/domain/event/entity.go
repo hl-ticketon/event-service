@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/hl-ticketon/common/entities"
-	"github.com/hl-ticketon/event-service/internal/domain/seat"
 )
 
 type Event struct {
@@ -22,8 +21,8 @@ type Event struct {
 
 type EventSession struct {
 	ID         entities.ID
-	StartTime  *time.Time
-	EndTime    *time.Time
+	StartTime  time.Time
+	EndTime    time.Time
 	SeatGroups []SeatGroup
 	CreatedAt  time.Time
 	UpdatedAt  time.Time
@@ -33,5 +32,5 @@ type EventSession struct {
 type SeatGroup struct {
 	Name        string
 	PriceInTiyn int64
-	Seats       []seat.Seat
+	Seats       []entities.Seat
 }

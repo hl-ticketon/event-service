@@ -10,7 +10,6 @@ import (
 
 	locationSvc "github.com/hl-ticketon/event-service/internal/application/location"
 	"github.com/hl-ticketon/event-service/internal/domain/location"
-	"github.com/hl-ticketon/event-service/internal/domain/seat"
 )
 
 type locationRepository struct {
@@ -99,6 +98,13 @@ func (r *locationRepository) ListLocations(ctx context.Context, pageSize int64, 
 		locs = append(locs, loc)
 	}
 
+	query = `SELECT COUNT(*) FROM locations WHERE deleted_at IS NULL`
+	var count int64
+	if err := tx.QueryRow(ctx, query).Scan(&count); err != nil {
+		return nil, nil, err
+	}
+	totalCount = &count
+
 	if err := tx.Commit(ctx); err != nil {
 		return nil, nil, err
 	}
@@ -162,7 +168,7 @@ func (r *locationRepository) DeleteLocation(ctx context.Context, id entities.ID)
 	return tx.Commit(ctx)
 }
 
-func (r *locationRepository) GetSeatsByLocationID(ctx context.Context, tx pgx.Tx, locationID entities.ID) ([]seat.Seat, error) {
+func (r *locationRepository) GetSeatsByLocationID(ctx context.Context, tx pgx.Tx, locationID entities.ID) ([]entities.Seat, error) {
 	query := `
 		SELECT id, type, name, row, number, created_at, updated_at, deleted_at FROM seats where location_id = $1
 	`
@@ -173,9 +179,9 @@ func (r *locationRepository) GetSeatsByLocationID(ctx context.Context, tx pgx.Tx
 	}
 	defer rows.Close()
 
-	var seats []seat.Seat
+	var seats []entities.Seat
 	for rows.Next() {
-		var seat seat.Seat
+		var seat entities.Seat
 		if err := rows.Scan(
 			&seat.ID,
 			&seat.Type,

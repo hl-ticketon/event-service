@@ -9,7 +9,6 @@ import (
 	organizationpb "github.com/hl-ticketon/common/proto/organization"
 	userpb "github.com/hl-ticketon/common/proto/user"
 	"github.com/hl-ticketon/event-service/internal/domain/location"
-	"github.com/hl-ticketon/event-service/internal/domain/seat"
 )
 
 type Repository interface {
@@ -46,7 +45,7 @@ type CreateLocationReq struct {
 }
 
 type CreateLocationReqSeat struct {
-	Type   seat.SeatType
+	Type   entities.SeatType
 	Name   string
 	Row    *int32
 	Number *int32

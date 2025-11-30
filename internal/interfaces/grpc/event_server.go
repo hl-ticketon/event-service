@@ -37,10 +37,8 @@ func (s *EventServer) CreateEvent(ctx context.Context, req *pb.CreateEventReques
 			sessions := make([]event.CreateEventSessionReq, 0, len(req.GetEventSessions()))
 			for _, es := range req.EventSessions {
 				sessions = append(sessions, event.CreateEventSessionReq{
-					StartTime:        utils.TimestampPtrToTimePtr(es.StartTime),
-					EndTime:          utils.TimestampPtrToTimePtr(es.EndTime),
-					StartSellingTime: utils.TimestampPtrToTimePtr(es.StartSellingTime),
-					EndSellingTime:   utils.TimestampPtrToTimePtr(es.EndSellingTime),
+					StartTime: utils.TimestampPtrToTimePtr(es.StartTime),
+					EndTime:   utils.TimestampPtrToTimePtr(es.EndTime),
 					SeatGroups: func() []event.CreateSeatGroupReq {
 						seatGroups := make([]event.CreateSeatGroupReq, 0, len(es.GetSeatGroups()))
 						for _, sg := range es.SeatGroups {
@@ -123,9 +121,43 @@ func (s *EventServer) GetEventByID(ctx context.Context, req *pb.GetEventByIDRequ
 			Description:    event.Description,
 			LocationId:     event.LocationID.String(),
 			OrganizationId: event.OrganizationID.String(),
-			CreatedAt:      utils.TimeToTimestampPtr(&event.CreatedAt),
-			UpdatedAt:      utils.TimeToTimestampPtr(&event.UpdatedAt),
-			DeletedAt:      utils.TimeToTimestampPtr(event.DeletedAt),
+			EventSessions: func() []*pb.GetEventByIDResponse_Event_EventSession {
+				sessions := make([]*pb.GetEventByIDResponse_Event_EventSession, 0, len(event.EventSessions))
+				for _, es := range event.EventSessions {
+					sessions = append(sessions, &pb.GetEventByIDResponse_Event_EventSession{
+						Id:        es.ID.String(),
+						StartTime: utils.TimeToTimestampPtr(&es.StartTime),
+						EndTime:   utils.TimeToTimestampPtr(&es.EndTime),
+						SeatGroups: func() []*pb.GetEventByIDResponse_Event_EventSession_SeatGroup {
+							seatGroups := make([]*pb.GetEventByIDResponse_Event_EventSession_SeatGroup, 0, len(es.SeatGroups))
+							for _, sg := range es.SeatGroups {
+								seatGroups = append(seatGroups, &pb.GetEventByIDResponse_Event_EventSession_SeatGroup{
+									Name:        sg.Name,
+									PriceInTiyn: sg.PriceInTiyn,
+									Seats: func() []*pb.GetEventByIDResponse_Event_EventSession_SeatGroup_Seat {
+										seats := make([]*pb.GetEventByIDResponse_Event_EventSession_SeatGroup_Seat, 0, len(sg.Seats))
+										for _, s := range sg.Seats {
+											seats = append(seats, &pb.GetEventByIDResponse_Event_EventSession_SeatGroup_Seat{
+												Id:     s.ID.String(),
+												Name:   s.Name,
+												Row:    s.Row,
+												Number: s.Number,
+												Type:   pb.GetEventByIDResponse_Event_EventSession_SeatGroup_Seat_SeatType(pb.GetEventByIDResponse_Event_EventSession_SeatGroup_Seat_SeatType_value[string(s.Type)]),
+											})
+										}
+										return seats
+									}(),
+								})
+							}
+							return seatGroups
+						}(),
+					})
+				}
+				return sessions
+			}(),
+			CreatedAt: utils.TimeToTimestampPtr(&event.CreatedAt),
+			UpdatedAt: utils.TimeToTimestampPtr(&event.UpdatedAt),
+			DeletedAt: utils.TimeToTimestampPtr(event.DeletedAt),
 		},
 	}, nil
 }

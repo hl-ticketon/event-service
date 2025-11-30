@@ -10,7 +10,6 @@ import (
 	"github.com/hl-ticketon/common/utils"
 
 	"github.com/hl-ticketon/event-service/internal/application/location"
-	"github.com/hl-ticketon/event-service/internal/domain/seat"
 )
 
 type LocationServer struct {
@@ -40,7 +39,7 @@ func (s *LocationServer) CreateLocation(ctx context.Context, req *pb.CreateLocat
 			seats := make([]location.CreateLocationReqSeat, 0, len(req.GetSeats()))
 			for _, s := range req.GetSeats() {
 				seats = append(seats, location.CreateLocationReqSeat{
-					Type:   seat.SeatTypeFromString(s.Type.String()),
+					Type:   entities.SeatTypeFromString(s.Type.String()),
 					Name:   s.Name,
 					Row:    s.Row,
 					Number: s.Number,

@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/hl-ticketon/common/entities"
-	"github.com/hl-ticketon/event-service/internal/domain/seat"
 )
 
 type Location struct {
@@ -14,7 +13,7 @@ type Location struct {
 	Latitude            *float64
 	Longitude           *float64
 	OwnerOrganizationID *entities.ID
-	Seats               *[]seat.Seat
+	Seats               *[]entities.Seat
 	Capacity            *int32
 	ImageURLs           []string
 	CreatedAt           time.Time
